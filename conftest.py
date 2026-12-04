@@ -4,6 +4,7 @@ from selenium import webdriver
 import pytest_html
 import pathlib
 import base64
+from datetime import datetime
 
 @pytest.fixture
 def driver():
@@ -39,7 +40,8 @@ def pytest_runtest_makereport(item,call):
         if driver is not None:
             carpeta = pathlib.Path("reports/screenshots")
             carpeta.mkdir(parents=True,exist_ok=True)
-            archivo = carpeta / f"{item.name}.png"
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            archivo = carpeta / f"{item.name}_{timestamp}.png"
 
             driver.save_screenshot(str(archivo))
 
