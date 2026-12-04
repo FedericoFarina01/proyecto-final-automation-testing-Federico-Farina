@@ -2,11 +2,15 @@
 
 import requests
 import pytest_check as check
+from utils.logger import logger
 
 def test_obtener_usuario(base_url,headers):
     url = f"{base_url}/users/2"
 
+    logger.info("Iniciando prueba de obtencion de usuario")
+    logger.info(f"GET {url}")
     response = requests.get(url,headers=headers)
+    logger.info(f"Status code recibido: {response.status_code}")
 
     # NIVEL 1: STATUS CODE
     codigo = response.status_code
@@ -33,6 +37,7 @@ def test_obtener_usuario(base_url,headers):
 
     # NIVEL 5: TIEMPO DE RESPUESTA
     assert response.elapsed.total_seconds() < 2
+    logger.info("Usuario obtenido y validado correctamente")
 
 
 def test_crear_usuario(base_url,headers):
@@ -45,7 +50,10 @@ def test_crear_usuario(base_url,headers):
         "job":"Instructor"
     }
 
+    logger.info("Iniciando prueba de creacion de usuario")
+    logger.info(f"POST {url}")
     response = requests.post(url,headers=headers,json=usuario)
+    logger.info(f"Status code recibido: {response.status_code}")
 
     # NIVEL 1
     assert response.status_code == 201
@@ -66,6 +74,7 @@ def test_crear_usuario(base_url,headers):
 
     # NIVEL 5: TIEMPO DE RESPUESTA
     assert response.elapsed.total_seconds() < 2
+    logger.info("Usuario creado y validado correctamente")
 
 def test_actualizar_usuario(base_url,headers):
     url = f"{base_url}/users/2"
@@ -76,7 +85,10 @@ def test_actualizar_usuario(base_url,headers):
         "last_name":"Gomez"
     }
 
+    logger.info("Iniciando prueba de actualizacion de usuario")
+    logger.info(f"PUT {url}")
     response = requests.put(url,headers=headers,json=datos_actualizacion)
+    logger.info(f"Status code recibido: {response.status_code}")
 
     # NIVEL 1: STATUS CODE
     assert response.status_code == 200
@@ -99,11 +111,15 @@ def test_actualizar_usuario(base_url,headers):
 
     # NIVEL 5: TIEMPO DE RESPUESTA
     assert response.elapsed.total_seconds() < 2
+    logger.info("Usuario actualizado y validado correctamente")
 
 def test_login_fallido(base_url,headers):
     url = f"{base_url}/login"
 
+    logger.info("Iniciando prueba de login fallido")
+    logger.info(f"POST {url}")
     response = requests.post(url,headers=headers,json={"email": "sofia.fernandez88@gmail.com"})
+    logger.info(f"Status code recibido: {response.status_code}")
 
     # NIVEL 1: STATUS CODE
     assert response.status_code == 400
@@ -118,6 +134,7 @@ def test_login_fallido(base_url,headers):
 
     # NIVEL 5: TIEMPO DE RESPUESTA
     assert response.elapsed.total_seconds() < 2
+    logger.info("Error de login validado correctamente")
 
 def test_encadenamiento_crear_y_obtener():
     url = "https://api.restful-api.dev/objects"
@@ -127,28 +144,39 @@ def test_encadenamiento_crear_y_obtener():
         "data":{"price":29.99,"category":"Mochilas"}
     }
 
+    logger.info("Iniciando prueba de encadenamiento crear y obtener")
+    logger.info(f"POST {url}")
     respuesta_creacion = requests.post(url,json=producto)
+    logger.info(f"Status code recibido: {respuesta_creacion.status_code}")
     assert respuesta_creacion.status_code == 200
 
     producto_creado = respuesta_creacion.json()
     assert "id" in producto_creado
     producto_id = producto_creado["id"]
+    logger.info(f"Id del producto creado: {producto_id}")
 
     try:
+        logger.info(f"GET {url}/{producto_id}")
         respuesta_obtencion = requests.get(f"{url}/{producto_id}")
+        logger.info(f"Status code recibido: {respuesta_obtencion.status_code}")
         assert respuesta_obtencion.status_code == 200
 
         producto_obtenido = respuesta_obtencion.json()
         check.equal(producto_obtenido["id"],producto_id)
         check.equal(producto_obtenido["name"],producto["name"])
         check.equal(producto_obtenido["data"]["price"],producto["data"]["price"])
+        logger.info("Producto creado y obtenido correctamente")
     finally:
         requests.delete(f"{url}/{producto_id}")
+        logger.info(f"Producto eliminado: {producto_id}")
 
 def test_eliminar_usuario(base_url,headers):
     url = f"{base_url}/users/2"
     
+    logger.info("Iniciando prueba de eliminacion de usuario")
+    logger.info(f"DELETE {url}")
     response = requests.delete(url,headers=headers)
+    logger.info(f"Status code recibido: {response.status_code}")
     
     # NIVEL 1: STATUS CODE
     assert response.status_code == 204
@@ -161,3 +189,4 @@ def test_eliminar_usuario(base_url,headers):
     
     # NIVEL 5: TIEMPO DE RESPUESTA
     assert response.elapsed.total_seconds() < 2
+    logger.info("Usuario eliminado correctamente")
